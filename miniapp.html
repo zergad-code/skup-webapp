@@ -2083,7 +2083,7 @@
   @keyframes askUp { from { transform: translateY(14px); opacity: 0; } }
   .ask-title {
     font-family: var(--font-display); font-size: 17px; font-weight: 600;
-    color: var(--text);
+    color: var(--text); text-align: center;
   }
   .ask-item {
     margin-top: 6px; font-size: 12.5px; color: var(--t2); line-height: 1.45;
@@ -3981,7 +3981,7 @@
   let IS_ADMIN = false;
 
   // Версия фронта: уходит в лог бэкенда, чтобы отличать свежий HTML от кэша.
-  const APP_VERSION = 59;
+  const APP_VERSION = 60;
 
   // Какой экран запрошен при запуске. screen=table приходит из inline-кнопки
   // бота и означает интерфейс владельца вместо клиентского флоу продажи.
@@ -5295,6 +5295,7 @@
     поле.max = сегодня;        // скин не мог приехать завтра
 
     document.getElementById('askPick').textContent = 'Выбрать дату';
+    askYesText();
     box.classList.add('show');
     return new Promise(resolve => { askResolve = resolve; });
   }
@@ -5306,14 +5307,28 @@
     if (r) r(ответ);
   }
 
+  // Главная кнопка всегда подтверждает ту дату, что сейчас выбрана: иначе
+  // после выбора числа рука всё равно тянется к «Да, сегодня» и промахивается
+  function askYesText() {
+    const поле = document.getElementById('askDate');
+    const открыт = document.getElementById('askDateBox').classList.contains('on');
+    const кнопка = document.getElementById('askYes');
+    if (!открыт || !поле.value || поле.value === поле.max) {
+      кнопка.textContent = 'Да, сегодня';
+      return;
+    }
+    const [, м, д] = поле.value.split('-');
+    кнопка.textContent = `Да, ${д}.${м}`;
+  }
+
   function askAnswer(что) {
     const поле = document.getElementById('askDate');
     const блок = document.getElementById('askDateBox');
 
-    if (что === 'pick' && !блок.classList.contains('on')) {
-      // Первый тап раскрывает календарь, второй — подтверждает выбранное
+    if (что === 'pick') {
+      // Кнопка только открывает календарь, подтверждает всегда главная
       блок.classList.add('on');
-      document.getElementById('askPick').textContent = 'Готово';
+      document.getElementById('askPick').textContent = 'Другая дата';
       haptic('light');
       try { поле.showPicker ? поле.showPicker() : поле.focus(); } catch (_) { поле.focus(); }
       return;
@@ -5321,10 +5336,10 @@
 
     haptic('light');
     if (что === null) return askClose(null);
-    askClose(что === 'pick' ? (поле.value || null) : поле.max);
+    askClose(блок.classList.contains('on') ? (поле.value || поле.max) : поле.max);
   }
 
-  // Тап мимо карточки — то же, что «Нет»
+  // Тап мимо карточки — то же, что «Закрыть»
   function askDismiss(e) {
     if (e.target.id === 'askOverlay') askClose(null);
   }
@@ -6281,12 +6296,12 @@
     <div class="ask-list" id="askList"></div>
     <div class="ask-date" id="askDateBox">
       <label for="askDate">Дата получения</label>
-      <input type="date" id="askDate" class="own-input">
+      <input type="date" id="askDate" class="own-input" onchange="askYesText()" oninput="askYesText()">
     </div>
     <div class="ask-btns">
       <button class="ask-yes" id="askYes" onclick="askAnswer('today')">Да, сегодня</button>
       <button class="ask-alt" id="askPick" onclick="askAnswer('pick')">Выбрать дату</button>
-      <button class="ask-no" onclick="askAnswer(null)">Нет</button>
+      <button class="ask-no" onclick="askAnswer(null)">Закрыть</button>
     </div>
   </div>
 </div>
