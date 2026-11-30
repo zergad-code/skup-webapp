@@ -3923,7 +3923,7 @@
   let IS_ADMIN = false;
 
   // Версия фронта: уходит в лог бэкенда, чтобы отличать свежий HTML от кэша.
-  const APP_VERSION = 57;
+  const APP_VERSION = 58;
 
   // Какой экран запрошен при запуске. screen=table приходит из inline-кнопки
   // бота и означает интерфейс владельца вместо клиентского флоу продажи.
@@ -5478,10 +5478,10 @@
     if (box.style.display !== 'none') { adCloseLink(); return; }
     haptic('light');
     adFromClipboard().then(текст => {
-      // Молча берём из буфера только ссылку: там может лежать что угодно,
-      // и случайное сообщение не должно стать предметом сделки
-      const ссылка = /^https?:\/\//i.test(текст) || /\w\/\w/.test(текст);
-      if (ссылка && adTryAddLink(текст)) return;
+      // Берём из буфера что угодно: и ссылку, и просто название скина.
+      // Не разобралось — текст всё равно подставляем в поле, чтобы не
+      // пришлось вставлять второй раз
+      if (текст && adTryAddLink(текст)) return;
       adOpenLinkBox(текст || '');
     });
   }
@@ -5518,37 +5518,45 @@
     document.getElementById('adLinkBtn').classList.remove('active');
   }
 
-  // Telegram отдаёт буфер только своим методом и только по жесту; у запуска
-  // не из меню вложений он молча возвращает null — тогда пробуем браузерный
+  // Порядок важен: браузерный способ требует «живого» жеста, и вызывать его
+  // надо сразу в обработчике тапа. Раньше он шёл после телеграмовского, то
+  // есть уже из колбэка — жест к тому моменту терялся, и на компьютере,
+  // где работает именно он, вставка молча не срабатывала.
   function adFromClipboard() {
-    return new Promise(resolve => {
+    const браузерный = (async () => {
+      try {
+        if (navigator.clipboard?.readText) {
+          return ((await navigator.clipboard.readText()) || '').trim();
+        }
+      } catch (_) { /* доступа нет — попробуем телеграмовский */ }
+      return '';
+    })();
+
+    return браузерный.then(текст => текст || new Promise(resolve => {
       let ответил = false;
       const готово = v => { if (!ответил) { ответил = true; resolve((v || '').trim()); } };
       try {
         if (tg?.readTextFromClipboard) {
-          tg.readTextFromClipboard(текст => {
-            if (текст) return готово(текст);
-            браузерный().then(готово);
-          });
-          // На случай, если колбэк не придёт вовсе
-          setTimeout(() => браузерный().then(готово), 400);
+          tg.readTextFromClipboard(готово);
+          setTimeout(() => готово(''), 600);   // колбэк может не прийти вовсе
           return;
         }
-      } catch (_) { /* метода нет — идём обычным путём */ }
-      браузерный().then(готово);
-    });
-
-    async function браузерный() {
-      try {
-        if (navigator.clipboard?.readText) return await navigator.clipboard.readText();
-      } catch (_) { /* доступ закрыт — вернём пусто, откроется поле */ }
-      return '';
-    }
+      } catch (_) { /* метода нет */ }
+      готово('');
+    }));
   }
 
   // true, если из текста удалось достать предмет и он добавлен
   function adTryAddLink(текст) {
-    const name = parseItemLink(текст);
+    let name = parseItemLink(текст);
+    // Не ссылка и не разобралось — значит в буфере просто название.
+    // Берём как есть: parseItemLink отвергает односложное нарочно, но это
+    // защита от адресов категорий, а к набранному руками она не относится
+    if (!name) {
+      const сырое = String(текст || '').trim();
+      const адрес = /^https?:\/\//i.test(сырое) || сырое.includes('/');
+      if (сырое && !адрес && сырое.length <= 120) name = сырое;
+    }
     if (!name) return false;
     ad.items.push(name);
     haptic('medium');
