@@ -2073,6 +2073,8 @@
   .ask-overlay.show { display: flex; animation: fadeIn 0.18s ease; }
   .ask-card {
     width: 100%; max-width: 420px;
+    display: flex; flex-direction: column;
+    max-height: calc(100vh - 56px);
     background: var(--surface); border: 1px solid var(--line2); border-radius: 18px;
     padding: 18px 16px 16px;
     box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
@@ -2087,6 +2089,62 @@
     margin-top: 6px; font-size: 12.5px; color: var(--t2); line-height: 1.45;
     word-break: break-word;
   }
+  /* Строка под заголовком: счётчик слева, копирование справа */
+  .ask-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-top: 12px; flex-shrink: 0;
+  }
+  .ask-tools { display: flex; gap: 6px; flex-shrink: 0; margin-left: auto; }
+  .ask-copy {
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 9px; border-radius: 9px;
+    background: var(--bg1); border: 1px solid var(--line2);
+    color: var(--t3); font-family: var(--font-ui); font-size: 10.5px; font-weight: 600;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .ask-copy i { font-size: 13px; }
+  .ask-copy:active { opacity: 0.6; }
+  .ask-copy.copied { color: var(--accent2); border-color: var(--accent2); }
+  .ask-copy.copy-failed { color: var(--danger); border-color: var(--danger); }
+  /* Сколько из скольких отмечено */
+  .ask-count {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--t3);
+  }
+  /* Список предметов: сделка бывает на десяток скинов — нужен свой скролл */
+  .ask-list {
+    margin-top: 8px; flex: 1 1 auto; min-height: 0;
+    max-height: 44vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .ask-row {
+    cursor: pointer; display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 8px; border-radius: 10px;
+    transition: background 0.15s;
+  }
+  .ask-row:active { background: var(--bg1); }
+  .ask-box {
+    flex-shrink: 0; width: 19px; height: 19px; margin-top: 1px;
+    border: 1.5px solid var(--line2); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    color: transparent; font-size: 12px;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .ask-row.on .ask-box {
+    background: var(--accent2); border-color: var(--accent2); color: #06221c;
+  }
+  .ask-name {
+    flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.4;
+    color: var(--t2); word-break: break-word;
+  }
+  .ask-row.on .ask-name { color: var(--t3); text-decoration: line-through; }
+  /* Все галочки стоят — подсказываем, что пора закрывать сделку */
+  .ask-yes.ready { animation: askReady 1.5s ease infinite; }
+  @keyframes askReady {
+    0%, 100% { filter: brightness(1); transform: translateY(0); }
+    50% { filter: brightness(1.14); transform: translateY(-1.5px); }
+  }
   /* Поле даты показывается только по кнопке «Выбрать дату» */
   .ask-date { display: none; margin-top: 14px; }
   .ask-date.on { display: block; }
@@ -2100,7 +2158,7 @@
     font-size: 10px; font-weight: 700; letter-spacing: 0.18em;
     text-transform: uppercase; color: var(--t3);
   }
-  .ask-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+  .ask-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; flex-shrink: 0; }
   .ask-btns button {
     cursor: pointer; width: 100%; padding: 13px 14px;
     border-radius: 12px; border: 1px solid transparent;
@@ -3923,7 +3981,7 @@
   let IS_ADMIN = false;
 
   // Версия фронта: уходит в лог бэкенда, чтобы отличать свежий HTML от кэша.
-  const APP_VERSION = 58;
+  const APP_VERSION = 59;
 
   // Какой экран запрошен при запуске. screen=table приходит из inline-кнопки
   // бота и означает интерфейс владельца вместо клиентского флоу продажи.
@@ -5147,9 +5205,86 @@
   // Отвечает ISO-датой получения либо null, если передумал
   let askResolve = null;
 
-  function спросить(предмет) {
+  // Чеклист предметов внутри окна. Сделка приезжает по частям, поэтому
+  // галочки переживают закрытие окна — иначе их незачем было бы ставить.
+  // Это только памятка для меня: в таблице дата получения одна на строку
+  let ask = { items: [], done: [], key: '' };
+
+  function askLoad(key, n) {
+    try {
+      const d = JSON.parse(localStorage.getItem('got:' + key) || 'null');
+      // Состав строки мог поменяться — тогда старые отметки врут, сбрасываем
+      if (d && d.n === n && Array.isArray(d.v)) return d.v.filter(i => i < n);
+    } catch (_) { /* хранилище закрыто — работаем без памяти */ }
+    return [];
+  }
+
+  function askSave() {
+    if (!ask.key) return;
+    try {
+      const k = 'got:' + ask.key;
+      if (!ask.done.length) localStorage.removeItem(k);
+      else localStorage.setItem(k, JSON.stringify({ n: ask.items.length, v: ask.done }));
+    } catch (_) { /* не сохранилось — не беда */ }
+  }
+
+  function askForget(key) {
+    try { localStorage.removeItem('got:' + key); } catch (_) {}
+  }
+
+  function askRender() {
+    const всего = ask.items.length;
+    const от = ask.done.length;
+
+    document.getElementById('askTitle').textContent =
+      всего > 1 ? 'Скины получены?' : 'Скин получен?';
+    document.getElementById('askCount').textContent =
+      всего > 1 ? `${от} из ${всего}` : '';
+    // «Ждём» имеет смысл, только когда часть уже отмечена
+    document.getElementById('askCopyRest').style.display =
+      (от > 0 && от < всего) ? '' : 'none';
+
+    document.getElementById('askList').innerHTML = ask.items.map((s, i) => `
+      <div class="ask-row${ask.done.includes(i) ? ' on' : ''}" onclick="askToggle(${i})">
+        <span class="ask-box"><i class="ti ti-check"></i></span>
+        <span class="ask-name">${attr(s)}</span>
+      </div>`).join('');
+
+    document.getElementById('askYes').classList.toggle('ready', всего > 1 && от === всего);
+  }
+
+  function askToggle(i) {
+    const p = ask.done.indexOf(i);
+    if (p >= 0) ask.done.splice(p, 1); else ask.done.push(i);
+    ask.done.sort((a, b) => a - b);
+    haptic(ask.done.length === ask.items.length ? 'success' : 'light');
+    askSave();
+    askRender();
+  }
+
+  // Два списка: всё в сделке и то, что ещё не приехало
+  function askCopy(e, только_ждём) {
+    e.stopPropagation();
+    const el = e.currentTarget;
+    const список = ask.items.filter((_, i) => !только_ждём || !ask.done.includes(i));
+    if (!список.length) return;
+    copyText(список.join('\n')).then(ok => {
+      haptic(ok ? 'success' : 'error');
+      el.classList.add(ok ? 'copied' : 'copy-failed');
+      setTimeout(() => el.classList.remove('copied', 'copy-failed'), 1000);
+    });
+  }
+
+  function спросить(предметы, key) {
     const box = document.getElementById('askOverlay');
-    document.getElementById('askItem').textContent = предмет;
+
+    ask.items = (Array.isArray(предметы) ? предметы : [предметы])
+      .map(s => String(s == null ? '' : s).trim()).filter(Boolean);
+    if (!ask.items.length) ask.items = ['скин'];
+    ask.key = key || '';
+    ask.done = ask.key ? askLoad(ask.key, ask.items.length) : [];
+    askRender();
+
     document.getElementById('askDateBox').classList.remove('on');
 
     const d = new Date();
@@ -5200,8 +5335,10 @@
     haptic('light');
 
     const строка = el.closest('.one');
-    const предмет = (строка?.querySelector('.it')?.textContent || 'скин').trim();
-    const когда = await спросить(предмет);
+    const поле = строка?.querySelector('.it');
+    const сырые = (поле?.dataset.items || поле?.textContent || '').trim();
+    const предметы = сырые.split(' + ').map(s => s.trim()).filter(Boolean);
+    const когда = await спросить(предметы.length ? предметы : ['скин'], el.dataset.key);
     if (!когда) return;
 
     el.disabled = true;
@@ -5218,6 +5355,7 @@
       if (!r.ok) throw new Error(d?.error || `ошибка ${r.status}`);
 
       haptic('success');
+      askForget(el.dataset.key);   // сделка закрыта, чеклист больше не нужен
       // Перечитываем статистику: сделка должна переехать из ожидания в бан
       await adLoadStats();
       adShowResult(d.already ? `Уже было отмечено ${d.date}`
@@ -6132,8 +6270,15 @@
      третья кнопка, дата, и всё в одном стиле с приложением -->
 <div class="ask-overlay" id="askOverlay" onclick="askDismiss(event)">
   <div class="ask-card" onclick="event.stopPropagation()">
-    <div class="ask-title">Скин получен?</div>
-    <div class="ask-item" id="askItem"></div>
+    <div class="ask-title" id="askTitle">Скин получен?</div>
+    <div class="ask-bar">
+      <div class="ask-count" id="askCount"></div>
+      <div class="ask-tools">
+        <button class="ask-copy" id="askCopyAll" onclick="askCopy(event, false)"><i class="ti ti-copy"></i>Все</button>
+        <button class="ask-copy" id="askCopyRest" onclick="askCopy(event, true)"><i class="ti ti-copy"></i>Ждём</button>
+      </div>
+    </div>
+    <div class="ask-list" id="askList"></div>
     <div class="ask-date" id="askDateBox">
       <label for="askDate">Дата получения</label>
       <input type="date" id="askDate" class="own-input">
