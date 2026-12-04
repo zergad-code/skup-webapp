@@ -1167,6 +1167,11 @@
     font-size: 10px; font-weight: 700; letter-spacing: 0.2em;
     text-transform: uppercase; color: var(--t3);
   }
+  /* Подзаголовок с переключателем среза справа */
+  .ana-sub-row {
+    display: flex; align-items: center; gap: 10px; padding-bottom: 6px;
+  }
+  .ana-sub-row .ana-tab { text-transform: none; }
   .ana-hero .sum.warn { color: var(--gold); }
   .ana-line.warn b { color: var(--gold); }
   .ana-row .sub .warn { font-style: normal; color: var(--gold); }
@@ -3981,7 +3986,7 @@
   let IS_ADMIN = false;
 
   // Версия фронта: уходит в лог бэкенда, чтобы отличать свежий HTML от кэша.
-  const APP_VERSION = 60;
+  const APP_VERSION = 61;
 
   // Какой экран запрошен при запуске. screen=table приходит из inline-кнопки
   // бота и означает интерфейс владельца вместо клиентского флоу продажи.
@@ -4404,6 +4409,7 @@
   let adAna = null;               // последний ответ /analytics
   let adAnaScale = 'months';      // разрез графика: days | weeks | months
   let adAnaTop = 'profit';        // чем мерить людей: profit | spent | deals
+  let adAnaRecTb = 'all';         // срез рекордов: all | with | without
   let adAnaPage = 'money';        // открытая страница: money | income | people | risk
   let adAnaFrom = '', adAnaTo = ''; // окно отчёта, пусто — всё время
   let adAnaHistory = false;         // прибавлять ли историю до начала учёта
@@ -4463,6 +4469,12 @@
 
   function adAnaSetScale(k) { adAnaScale = k; haptic('selection'); adRenderAnalytics(); }
   function adAnaSetTop(k) { adAnaTop = k; haptic('selection'); adRenderAnalytics(); }
+  function adAnaSetRecTb(k) {
+    adAnaRecTb = k; haptic('selection');
+    const y = window.scrollY;
+    adRenderAnalytics();
+    window.scrollTo(0, y);      // рекорды лежат внизу страницы, прыжок наверх мешает
+  }
 
   // Рисованный график: заливка под кривой, сама кривая и точки. SVG вместо
   // библиотеки — один график на экран, зависимость ради него не нужна
@@ -4774,12 +4786,23 @@
           склонение(r.deals, 'продажа', 'продажи', 'продаж')}</span>
       </div>` : '';
 
-    const сделка = (имя, s, плюс) => s ? `
+    // Метка бана нужна только в общем срезе: в срезах «в бане» и «без бана»
+    // она повторяла бы заголовок
+    const сделка = (имя, s, плюс, метка) => s ? `
       <div class="ana-deal${плюс ? '' : ' bad'}">
         <div class="hd"><span>${имя}</span><b>${знак(s.profit)}</b></div>
         <div class="it">${s.items || '—'}</div>
-        <div class="sub">${nickHtml(s.name)} · ${s.date} · закуп ${money(s.buy)}</div>
+        <div class="sub">${nickHtml(s.name)} · ${s.date} · закуп ${money(s.buy)}${
+          метка && s.tb !== undefined ? ` · ${s.tb ? 'в бане' : 'без бана'}` : ''}</div>
       </div>` : '';
+
+    // Рекорды в трёх срезах. Раньше «все» и «без бана» шли подряд и почти
+    // всегда показывали одну и ту же сделку — вместо этого переключатель
+    const срезРек = (!d.tb || adAnaRecTb === 'all')
+      ? { best: d.best, worst: d.worst } : d.tb[adAnaRecTb];
+    const пустоРек = adAnaRecTb === 'with' ? 'Закрытых сделок с баном за период нет'
+                   : adAnaRecTb === 'without' ? 'Закрытых сделок без бана за период нет'
+                   : 'Закрытых сделок за период нет';
 
     const люди = [...(d.people || [])]
       .sort((a, b) => (b[adAnaTop] || 0) - (a[adAnaTop] || 0))
@@ -4841,16 +4864,18 @@
         </div>
         <div class="ana-sub-h">Трейд-бан</div>
         ${тбБлок(d.tb)}
-        <div class="ana-sub-h">Рекорды сделок</div>
-        ${сделка('Лучшая', d.best, true)}
-        ${сделка('Худшая', d.worst, false)}
-        ${!d.best && !d.worst ? '<div class="ana-empty">Закрытых сделок за период нет</div>' : ''}
-        ${d.tb ? `
-          <div class="ana-sub-h">Рекорды по бану</div>
-          ${сделка('Лучшая с баном', d.tb.with.best, true)}
-          ${сделка('Худшая с баном', d.tb.with.worst, false)}
-          ${сделка('Лучшая без бана', d.tb.without.best, true)}
-          ${сделка('Худшая без бана', d.tb.without.worst, false)}` : ''}`,
+        <div class="ana-sub-h ana-sub-row">
+          <span>Рекорды сделок</span>
+          ${d.tb ? `<div class="ana-tabs">
+            ${[['all', 'Все'], ['with', 'В бане'], ['without', 'Без бана']].map(([k, имя]) =>
+              `<button class="ana-tab${k === adAnaRecTb ? ' on' : ''}"
+                       onclick="adAnaSetRecTb('${k}')">${имя}</button>`).join('')}
+          </div>` : ''}
+        </div>
+        ${сделка('Лучшая', срезРек.best, true, adAnaRecTb === 'all')}
+        ${сделка('Худшая', срезРек.worst, false, adAnaRecTb === 'all')}
+        ${!срезРек.best && !срезРек.worst
+            ? `<div class="ana-empty">${пустоРек}</div>` : ''}`,
 
       income: `
         <div class="ana-ctl">
