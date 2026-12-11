@@ -736,6 +736,12 @@
   .got-btn:active { color: var(--accent2); border-color: var(--line-accent); }
   .got-btn.busy { opacity: 0.5; }
   .got-btn:disabled { cursor: default; }
+  /* Сколько предметов сделки уже отмечено — видно, не открывая окно */
+  .got-part {
+    flex-shrink: 0; margin-left: 4px;
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.02em;
+    color: var(--accent2); font-variant-numeric: tabular-nums;
+  }
 
   /* Чем сортировать список контрагентов. Раньше здесь лежал ряд пилюль:
      шесть штук в две строки перетягивали на себя внимание с самого списка.
@@ -3986,7 +3992,7 @@
   let IS_ADMIN = false;
 
   // Версия фронта: уходит в лог бэкенда, чтобы отличать свежий HTML от кэша.
-  const APP_VERSION = 61;
+  const APP_VERSION = 62;
 
   // Какой экран запрошен при запуске. screen=table приходит из inline-кнопки
   // бота и означает интерфейс владельца вместо клиентского флоу продажи.
@@ -5221,7 +5227,12 @@
   // там на неё смотрят, когда контрагент передал предмет
   function кнопкаПолучено(x) {
     if (!x || !x.key) return '';
-    return `<button class="got-btn" title="Получено"
+    // Частичные отметки видно прямо в списке: иначе непонятно, помнит их
+    // приложение или нет
+    const ч = askCache[x.key];
+    const метка = (ч && ч.v.length && ч.v.length < ч.n)
+      ? `<span class="got-part">${ч.v.length}/${ч.n}</span>` : '';
+    return `${метка}<button class="got-btn" title="Получено"
                     data-row="${x.row || 0}" data-key="${attr(x.key)}"
                     onclick="adMarkReceived(event, this)"><i class="ti ti-check"></i></button>`;
   }
@@ -5233,28 +5244,167 @@
   // Чеклист предметов внутри окна. Сделка приезжает по частям, поэтому
   // галочки переживают закрытие окна — иначе их незачем было бы ставить.
   // Это только памятка для меня: в таблице дата получения одна на строку
-  let ask = { items: [], done: [], key: '' };
+  let ask = { items: [], done: [], key: '', touched: false };
+
+  // Где живут отметки. localStorage в телеграмовском webview чистится вместе
+  // с кэшем приложения, поэтому главное хранилище — облако Telegram
+  // (CloudStorage, с Bot API 6.9): оно привязано к аккаунту и переживает
+  // переустановку. localStorage остался быстрым кэшем для первой отрисовки
+  let askCache = {};              // ключ сделки → { n, v }
+
+  const облако = () => {
+    try {
+      const cs = tg && tg.CloudStorage;
+      return (cs && cs.setItem && cs.getItems) ? cs : null;
+    } catch (_) { return null; }
+  };
+
+  // Ключ облака: только буквы, цифры, _ и - и не длиннее 128 символов,
+  // а отпечаток сделки — это дата, предметы и ник. Поэтому короткий хэш,
+  // а сам отпечаток кладём в значение и сверяем при чтении
+  function askKeyId(key) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < key.length; i++) {
+      h ^= key.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return 'got_' + h.toString(36) + '_' + key.length.toString(36);
+  }
+
+  const askПодходит = (d, key, n) =>
+    !!d && d.n === n && Array.isArray(d.v) && (!d.k || d.k === key);
+
+  function askLocalAll() {
+    const out = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || k.indexOf('got:') !== 0) continue;
+        const d = JSON.parse(localStorage.getItem(k) || 'null');
+        if (d && Array.isArray(d.v)) out[k.slice(4)] = { n: d.n, v: d.v, k: d.k };
+      }
+    } catch (_) { /* хранилище закрыто */ }
+    return out;
+  }
 
   function askLoad(key, n) {
+    const c = askCache[key];
+    if (askПодходит(c, key, n)) return c.v.filter(i => i < n);
     try {
       const d = JSON.parse(localStorage.getItem('got:' + key) || 'null');
       // Состав строки мог поменяться — тогда старые отметки врут, сбрасываем
-      if (d && d.n === n && Array.isArray(d.v)) return d.v.filter(i => i < n);
+      if (askПодходит(d, key, n)) return d.v.filter(i => i < n);
     } catch (_) { /* хранилище закрыто — работаем без памяти */ }
     return [];
   }
 
   function askSave() {
     if (!ask.key) return;
+    const данные = { n: ask.items.length, v: ask.done, k: ask.key };
+    if (ask.done.length) askCache[ask.key] = данные;
+    else delete askCache[ask.key];
+
     try {
       const k = 'got:' + ask.key;
       if (!ask.done.length) localStorage.removeItem(k);
-      else localStorage.setItem(k, JSON.stringify({ n: ask.items.length, v: ask.done }));
-    } catch (_) { /* не сохранилось — не беда */ }
+      else localStorage.setItem(k, JSON.stringify(данные));
+    } catch (_) { /* не сохранилось локально — облако всё равно получит */ }
+
+    const cs = облако();
+    if (!cs) return;
+    try {
+      if (!ask.done.length) cs.removeItem(askKeyId(ask.key), () => {});
+      else cs.setItem(askKeyId(ask.key), JSON.stringify(данные), () => {});
+    } catch (_) { /* старый клиент без облака */ }
   }
 
   function askForget(key) {
+    delete askCache[key];
     try { localStorage.removeItem('got:' + key); } catch (_) {}
+    const cs = облако();
+    if (cs) { try { cs.removeItem(askKeyId(key), () => {}); } catch (_) {} }
+  }
+
+  // Одна сделка из облака — для окна, которое уже открыто
+  function askReadCloud(key, n) {
+    const cs = облако();
+    if (!cs) return Promise.resolve(null);
+    return new Promise(resolve => {
+      let ответил = false;
+      const готово = v => { if (!ответил) { ответил = true; resolve(v); } };
+      setTimeout(() => готово(null), 3000);
+      try {
+        cs.getItem(askKeyId(key), (err, значение) => {
+          if (err || !значение) return готово(null);
+          let d = null;
+          try { d = JSON.parse(значение); } catch (_) {}
+          if (!askПодходит(d, key, n)) return готово(null);
+          askCache[key] = d;
+          готово(d.v.filter(i => i < n));
+        });
+      } catch (_) { готово(null); }
+    });
+  }
+
+  // Отпечатки всех сделок, которые сейчас в ожидании: по ним чистим облако
+  function askЖивые(d) {
+    const out = new Set();
+    const обойти = o => {
+      if (!o || typeof o !== 'object') return;
+      if (Array.isArray(o)) return o.forEach(обойти);
+      if (typeof o.key === 'string' && o.key) out.add(o.key);
+      Object.values(o).forEach(обойти);
+    };
+    обойти(d);
+    return out;
+  }
+
+  // Полная синхронизация с облаком: тянем все наши ключи разом, заодно
+  // убираем отметки сделок, которых в ожидании уже нет (закрыл получение
+  // с другого устройства). Лимит облака — 1024 ключа, мусор копить нельзя
+  function askSyncCloud(живые) {
+    // Сначала показываем то, что лежит локально: если облако не ответит
+    // (старый клиент, обычный браузер, нет сети), отметки всё равно видно
+    askCache = askLocalAll();
+    const cs = облако();
+    if (!cs) return Promise.resolve(false);
+
+    const нужны = живые ? new Set(живые) : null;
+    return new Promise(resolve => {
+      let ответил = false;
+      const готово = v => { if (!ответил) { ответил = true; resolve(v); } };
+      setTimeout(() => готово(false), 4000);   // облако молчит — живём на кэше
+
+      try {
+        cs.getKeys((err, ключи) => {
+          if (err || !Array.isArray(ключи)) return готово(false);
+          const наши = ключи.filter(k => k.indexOf('got_') === 0);
+          if (!наши.length) { askCache = {}; return готово(true); }
+
+          cs.getItems(наши, (e2, значения) => {
+            if (e2 || !значения) return готово(false);
+            const свежий = {}, лишние = [];
+            наши.forEach(id => {
+              let d = null;
+              try { d = JSON.parse(значения[id] || 'null'); } catch (_) {}
+              const key = d && d.k;
+              if (!d || !Array.isArray(d.v) || !key) { лишние.push(id); return; }
+              if (нужны && !нужны.has(key)) { лишние.push(id); return; }
+              свежий[key] = d;
+            });
+            askCache = свежий;
+            // Зеркалим в localStorage, чтобы следующее открытие рисовалось сразу
+            try {
+              Object.keys(askLocalAll()).forEach(k => localStorage.removeItem('got:' + k));
+              Object.entries(свежий).forEach(([k, d]) =>
+                localStorage.setItem('got:' + k, JSON.stringify(d)));
+            } catch (_) {}
+            if (лишние.length) { try { лишние.forEach(id => cs.removeItem(id, () => {})); } catch (_) {} }
+            готово(true);
+          });
+        });
+      } catch (_) { готово(false); }
+    });
   }
 
   function askRender() {
@@ -5282,6 +5432,7 @@
     const p = ask.done.indexOf(i);
     if (p >= 0) ask.done.splice(p, 1); else ask.done.push(i);
     ask.done.sort((a, b) => a - b);
+    ask.touched = true;         // ответ облака больше не перетирает мой выбор
     haptic(ask.done.length === ask.items.length ? 'success' : 'light');
     askSave();
     askRender();
@@ -5307,8 +5458,21 @@
       .map(s => String(s == null ? '' : s).trim()).filter(Boolean);
     if (!ask.items.length) ask.items = ['скин'];
     ask.key = key || '';
+    ask.touched = false;
     ask.done = ask.key ? askLoad(ask.key, ask.items.length) : [];
     askRender();
+
+    // Кэш мог устареть — переспрашиваем облако и дорисовываем, если за это
+    // время я ничего не трогал и окно всё ещё про ту же сделку
+    if (ask.key) {
+      const свой = ask.key, сколько = ask.items.length;
+      askReadCloud(свой, сколько).then(v => {
+        if (!v || ask.key !== свой || ask.touched) return;
+        if (v.join() === ask.done.join()) return;
+        ask.done = v;
+        askRender();
+      });
+    }
 
     document.getElementById('askDateBox').classList.remove('on');
 
@@ -5446,6 +5610,11 @@
       if (!r.ok) throw new Error(d?.error || `ошибка ${r.status}`);
       adStatsData = d;
       adRenderStats(d);
+      // Отметки живут в облаке: подтягиваем и перерисовываем, если они есть
+      const было = JSON.stringify(askCache);
+      askSyncCloud(askЖивые(d)).then(() => {
+        if (adStatsData === d && JSON.stringify(askCache) !== было) adRenderStats(d);
+      });
     } catch (e) {
       box.innerHTML = `<div class="stat-empty" style="color:var(--danger)">
         Не удалось получить: ${e.message || 'нет связи'}</div>`;
