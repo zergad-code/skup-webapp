@@ -246,6 +246,22 @@
   .admin-app .quality-list,
   .admin-app .agent-list { margin-top: 13px; }
 
+  /* Полоса «это не сегодняшний черновик» над полями сделки */
+  .draft-bar {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 12px; padding: 9px 12px;
+    background: var(--surface2); border: 1px solid var(--line2); border-radius: 11px;
+    font-size: 11.5px; color: var(--t2);
+  }
+  .draft-bar span { flex: 1; min-width: 0; }
+  .draft-bar button {
+    flex-shrink: 0; cursor: pointer;
+    background: none; border: 1px solid var(--line2); border-radius: 8px;
+    padding: 5px 10px;
+    color: var(--t3); font-family: var(--font-ui); font-size: 11px; font-weight: 600;
+  }
+  .draft-bar button:active { opacity: 0.6; }
+
   /* ── Поля: строки реестра, разделённые волосяной линией ── */
   .own-row {
     display: flex; align-items: center; gap: 14px;
@@ -2521,9 +2537,15 @@
         <button type="button" class="own-jump" onclick="adOpenStats()">Статистика</button>
       </div>
     </div>
+    <!-- Черновик вчерашней сделки легко принять за сегодняшнюю: говорим,
+         откуда взялось заполненное, и даём стереть одним нажатием -->
+    <div class="draft-bar" id="adDraftBar" style="display:none">
+      <span id="adDraftWhen"></span>
+      <button type="button" onclick="adResetForm()">Начать заново</button>
+    </div>
     <div class="own-row">
       <label for="adDate">Дата оплаты</label>
-      <input class="own-input" id="adDate" type="date" onchange="adSync()">
+      <input class="own-input" id="adDate" type="date" onchange="adDateTouched()">
     </div>
     <div class="own-row">
       <label for="adParty">Контрагент</label>
@@ -3992,7 +4014,7 @@
   let IS_ADMIN = false;
 
   // Версия фронта: уходит в лог бэкенда, чтобы отличать свежий HTML от кэша.
-  const APP_VERSION = 62;
+  const APP_VERSION = 63;
 
   // Какой экран запрошен при запуске. screen=table приходит из inline-кнопки
   // бота и означает интерфейс владельца вместо клиентского флоу продажи.
@@ -4085,10 +4107,8 @@
   function adInit() {
     ad.dealId = newDealId();
 
-    // Локальная дата, не toISOString: после 21:00 по Киеву UTC даст вчера
-    const d = new Date();
-    document.getElementById('adDate').value =
-      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    document.getElementById('adDate').value = сегодняISO();
+    adDateManual = false;
 
     document.getElementById('adWeaponGrid').innerHTML =
       GUNS.map(g => weaponTile({ img: g.img, label: g.label, onclick: `adSelectWeapon(this,'gun','${g.full}')` })).join('') +
@@ -4138,7 +4158,10 @@
     // Незаписанная сделка переживает закрытие приложения
     const восстановлен = adLoadDraft();
     adDraftReady = true;
-    if (восстановлен) adShowResult('Черновик восстановлен', true);
+    if (восстановлен) {
+      adShowDraftBar(восстановлен.savedOn);
+      adShowResult('Черновик восстановлен', true);
+    }
   }
 
   function adTogglePicker() {
@@ -6316,6 +6339,20 @@
   // Введённое переживает закрытие: иначе сделку приходится набирать заново.
   const DRAFT_KEY = 'zg_draft_v1';
   let adDraftReady = false;        // до первой отрисовки не сохраняем
+  let adDateManual = false;        // дату выбирали руками или она «сегодня»
+
+  // Локальная дата, не toISOString: после 21:00 по Киеву UTC даст вчера
+  function сегодняISO() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+         + `-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  // Поле даты трогали — значит число выбрано осознанно и менять его нельзя
+  function adDateTouched() {
+    adDateManual = document.getElementById('adDate').value !== сегодняISO();
+    adSync();
+  }
 
   function adSaveDraft() {
     if (!adDraftReady) return;
@@ -6327,6 +6364,9 @@
       date: зн('adDate'), party: зн('adParty'), buy: зн('adBuy'),
       rub: зн('adMarketRub'), usd: зн('adMarketUsd'),
       prices: adMarketItems,
+      // День сохранения и признак «дату выбирал руками»: без них черновик
+      // возвращает вчерашнее число, когда заполняешь уже сегодняшнюю сделку
+      savedOn: сегодняISO(), dateManual: adDateManual,
     };
     // Пустую форму не храним: иначе при следующем входе оживёт чужой мусор
     const пусто = !черновик.items.length && !черновик.party && !черновик.buy;
@@ -6355,7 +6395,15 @@
     adMarketItems = Array.isArray(d.prices) ? d.prices : [];
 
     const ст = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
-    ст('adDate', d.date); ст('adParty', d.party); ст('adBuy', d.buy);
+
+    // Дату из черновика берём, только если её выбирали руками. Иначе это
+    // «сегодня» того дня, когда начал заполнять, и сегодня оно уже враньё
+    const сегодня = сегодняISO();
+    adDateManual = !!d.dateManual && !!d.date && d.date !== сегодня;
+    if (adDateManual) ст('adDate', d.date);
+    else document.getElementById('adDate').value = сегодня;
+
+    ст('adParty', d.party); ст('adBuy', d.buy);
     ст('adMarketRub', d.rub);
     document.getElementById('adBuyCur').textContent = adBuyCurrency === 'USD' ? '$' : '₽';
 
@@ -6379,11 +6427,26 @@
       document.getElementById('adMarketUsd').value = d.usd;
       adUsdEdited();
     }
-    return true;
+    return { savedOn: d.savedOn || '' };
+  }
+
+  // Плашка о старом черновике. Сегодняшний не объявляем: и так понятно,
+  // что заполняешь ты, а не кто-то вчерашний
+  function adShowDraftBar(savedOn) {
+    const бар = document.getElementById('adDraftBar');
+    if (!savedOn || savedOn === сегодняISO()) { бар.style.display = 'none'; return; }
+    const [г, м, дн] = savedOn.split('-');
+    document.getElementById('adDraftWhen').textContent =
+      `Черновик от ${дн}.${м}${г !== String(new Date().getFullYear()) ? '.' + г : ''}`;
+    бар.style.display = '';
   }
 
   function adResetForm() {
     adDropDraft();
+    document.getElementById('adDraftBar').style.display = 'none';
+    // Новая форма — всегда сегодняшнее число
+    document.getElementById('adDate').value = сегодняISO();
+    adDateManual = false;
     // Новый deal_id: следующая сделка должна стать новой строкой
     ad.items = [];
     ad.channel = null;
