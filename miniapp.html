@@ -186,19 +186,19 @@
     --line-accent: rgba(255,255,255,0.4);
     --grad-accent: #f4f4f2;
     --on-accent: #101012;  /* текст на заливке акцентом */
-    /* Два сигнала на всё приложение: красный — проблема или минус,
-       песочный — ждёт внимания или вписано руками. Плюс бесцветный */
+    /* Цвет закреплён за смыслом и везде один: зелёный — деньги доступны или
+       прибыль, янтарный — ждём, синий — под баном, красный — проблема, минус */
     --danger: #ef7d78;
     --danger-soft: rgba(239,125,120,0.12);
-    --gold: #dcbf8a;
-    --gold-soft: rgba(220,191,138,0.12);
-    --success: #f4f4f2;
-    /* Полосы: один тон, чем светлее — тем ближе деньги. Различаются и без
-       цветного зрения, рядом всегда слово */
-    --m-main: #c4c4ca;     /* доход и сравнения */
-    --m-locked: #6d6d76;
-    --m-wait: #a6a6ae;
-    --m-free: #f4f4f2;
+    --gold: #efb94f;
+    --gold-soft: rgba(239,185,79,0.12);
+    --success: #45d6a4;
+    /* Заливки полос глубже, чем слова. Тройка различима и при дальтонизме:
+       проверено расчётом, на глаз не менять */
+    --m-main: #12b886;
+    --m-locked: #4a86f0;
+    --m-wait: #c98a1b;
+    --m-free: #12b886;
     --m-minus: #d9605b;
     --font-ui: 'Inter', -apple-system, 'Segoe UI', sans-serif;
     --font-display: var(--font-ui);
@@ -582,7 +582,7 @@
     margin-bottom: 10px; padding: 11px 14px; border-radius: 14px; background: var(--surface2);
   }
   .own-saved.on { display: flex; animation: scaleIn 0.3s var(--ease); }
-  .own-saved > i { flex-shrink: 0; font-size: 23px; color: var(--accent2); }
+  .own-saved > i { flex-shrink: 0; font-size: 23px; color: var(--success); }
   .own-saved div { flex: 1; min-width: 0; font-size: 13px; color: var(--t2); }
   .own-saved div b { display: block; font-size: 15px; font-weight: 500; color: var(--text); }
   .own-saved em {
@@ -605,7 +605,7 @@
   .own-toast.show { opacity: 1; visibility: visible; transform: none; }
   .own-toast i { flex-shrink: 0; font-size: 20px; }
   .own-toast span { min-width: 0; overflow-wrap: anywhere; }
-  .own-toast.ok i { color: var(--accent2); }
+  .own-toast.ok i { color: var(--success); }
   .own-toast.err i { color: var(--danger); }
 
   .own-ver { padding: 6px 0 2px; text-align: center; font-size: 11px; color: var(--t3); }
@@ -673,11 +673,11 @@
   .hero .sub { margin-top: 3px; font-size: 13px; line-height: 1.45; color: var(--t3); }
 
   /* Полоса долей. Цвет закреплён за корзиной, а не за местом в полосе */
-  .k-locked { --c: var(--m-locked); }
-  .k-wait { --c: var(--m-wait); }
-  .k-free { --c: var(--m-free); }
-  .pbar { display: flex; gap: 2px; height: 6px; margin: 18px 0 12px; }
-  .pbar i { display: block; min-width: 4px; border-radius: 2px; background: var(--c); }
+  .k-locked { --c: var(--m-locked); --ct: #86b2ff; }
+  .k-wait { --c: var(--m-wait); --ct: var(--gold); }
+  .k-free { --c: var(--m-free); --ct: var(--success); }
+  .pbar { display: flex; gap: 3px; height: 8px; margin: 16px 0 12px; }
+  .pbar i { display: block; min-width: 4px; border-radius: 3px; background: var(--c); }
   /* Подписи стоят под своими кусками полосы: слева бан, посередине ожидание,
      справа свободные. Колонки держим всегда, даже когда корзина пуста, иначе
      единственная подпись уедет под чужой цвет */
@@ -685,7 +685,7 @@
   .plegend > * {
     display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
     min-width: 0; padding: 0; border: 0; background: none;
-    color: var(--t2); font-family: var(--font-ui); font-size: 12px; font-weight: 500; line-height: 1.4;
+    color: var(--ct); font-family: var(--font-ui); font-size: 12px; font-weight: 500; line-height: 1.4;
   }
   .plegend > :nth-child(2) { align-items: center; }
   .plegend > :nth-child(3) { align-items: flex-end; }
@@ -727,7 +727,7 @@
   /* Ближайший день выделен: ради него сюда и заходят. Просроченный —
      красным: срок прошёл, а скина нет, это уже разговор с контрагентом */
   .day.soon .lf { color: var(--gold); }
-  .due { color: var(--text); }
+  .due { color: var(--gold); }
   .day.over .lf, .due.over { color: var(--danger); }
   .day .man { padding: 9px 12px 7px; }
   .day .man + .man { border-top: 1px solid var(--line2); }
@@ -824,9 +824,9 @@
   .stat-person .sum { flex-shrink: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
   .stat-person .meta { display: flex; align-items: center; gap: 9px; margin-top: 1px; font-size: 13px; line-height: 1.5; color: var(--t2); }
   .stat-person .meta .ti { font-size: 15px; }
-  .stat-person .meta em { margin-left: auto; font-style: normal; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .stat-person .meta em { margin-left: auto; font-style: normal; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--ct, var(--t2)); }
   .due { font-weight: 500; }
-  .stat-person .pbar { height: 3px; margin: 10px 0 0; }
+  .stat-person .pbar { height: 4px; margin: 10px 0 0; }
   .stat-person .pbar i { border-radius: 3px; }
   .stat-person .plegend { margin-top: 8px; gap: 0 10px; }
   .stat-person .plegend > * { gap: 0; }
@@ -907,7 +907,9 @@
   .ban-table tr + tr > * { border-top: 1px solid var(--line); }
   .ban-table .lead td { font-size: 16px; }
   .ban-table small { font-size: 12px; font-weight: 400; color: var(--t3); }
-  .plus { color: var(--text); }
+  .plus { color: var(--success); }
+  .hero .sum.plus { color: var(--success); }
+  .hero .sum.plus small { color: inherit; opacity: 0.84; }
   .minus { color: var(--danger); }
   .ban-note { margin-top: 10px; padding: 11px 13px; border-radius: 12px; background: var(--well); font-size: 13px; line-height: 1.45; color: var(--t2); }
   .ban-note b { font-weight: 500; color: var(--text); }
@@ -927,7 +929,7 @@
   .ana-row .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 15px; }
   .ana-row .hd > :first-child { min-width: 0; }
   .ana-row .hd b { flex-shrink: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
-  .ana-row .track { height: 3px; margin: 7px 0 6px; border-radius: 2px; background: var(--surface2); overflow: hidden; }
+  .ana-row .track { height: 4px; margin: 7px 0 6px; border-radius: 2px; background: var(--surface2); overflow: hidden; }
   .ana-row .track i { display: block; height: 100%; min-width: 4px; border-radius: 2px; background: var(--m-main); }
   .ana-row .track i.minus { background: var(--m-minus); }
   .ana-row .sub { font-size: 13px; line-height: 1.5; color: var(--t2); }
@@ -3434,7 +3436,7 @@
   let IS_ADMIN = false;
 
   // Версия фронта: уходит в лог бэкенда, чтобы отличать свежий HTML от кэша.
-  const APP_VERSION = 67;
+  const APP_VERSION = 68;
 
   // Какой экран запрошен при запуске. screen=table приходит из inline-кнопки
   // бота и означает интерфейс владельца вместо клиентского флоу продажи.
