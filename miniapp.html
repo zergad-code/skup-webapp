@@ -15,7 +15,7 @@
 </script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Onest:wght@400;500;600;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Onest:wght@400;500;600;700&family=Inter:opsz,wght@14..32,400..600&display=swap');
   @import url('https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/dist/tabler-icons.min.css');
 
   :root {
@@ -166,41 +166,51 @@
   /* Палитра включается и на время загрузки, поэтому объявлена для обоих
      состояний: иначе спиннер успевал мигнуть клиентским фиолетовым */
   .owner-boot, body.owner-mode {
-    --bg0: #0a1015;
-    --bg1: #0a1015;
-    --card: #111a21;       /* карточка на странице */
-    --well: #0b1318;       /* углубление в карточке: поля, переключатели */
-    --raise: #15212a;      /* окно поверх страницы */
-    --surface: #17232b;
-    --surface2: #1c2a33;   /* кнопки второго ряда */
-    --line: rgba(160,190,200,0.10);
-    --line2: rgba(160,190,200,0.20);
-    --text: #eef5f6;
-    --t2: #9db1b9;
-    --t3: #849aa3;
-    --accent: #2dd4bf;
-    --accent2: #5eead4;
-    --accent-light: #8af3e2;
-    --accent-soft: rgba(94,234,212,0.12);
-    --line-accent: rgba(94,234,212,0.34);
-    --grad-accent: #5eead4;
-    --on-accent: #06231f;  /* текст на заливке акцентом */
-    --danger: #f2738f;
-    --danger-soft: rgba(242,115,143,0.14);
-    /* Краски полос и графика глубже, чем цвета текста: залитая мятой
-       полоса на тёмном слепит. Тройка различима и при дальтонизме */
-    --m-main: #0cb6ab;     /* доход, «под баном» */
-    --m-wait: #cd8d1d;
-    --m-free: #9177f8;
-    --m-minus: #e8455f;
-    --font-display: 'Onest', -apple-system, sans-serif;
+    --bg0: #0b0b0c;
+    --bg1: #0b0b0c;
+    --card: #141416;       /* карточка на странице */
+    --well: #0e0e10;       /* углубление в карточке: поля, переключатели */
+    --raise: #18181b;      /* окно поверх страницы */
+    --surface: #1b1b1e;
+    --surface2: #232327;   /* кнопки второго ряда */
+    --line: rgba(255,255,255,0.075);
+    --line2: rgba(255,255,255,0.15);
+    --text: #f4f4f2;
+    --t2: #a9a9b0;
+    --t3: #8d8d95;
+    /* Акцент — белый. Залито им только главное действие экрана */
+    --accent: #f4f4f2;
+    --accent2: #f4f4f2;
+    --accent-light: #ffffff;
+    --accent-soft: rgba(255,255,255,0.09);
+    --line-accent: rgba(255,255,255,0.4);
+    --grad-accent: #f4f4f2;
+    --on-accent: #101012;  /* текст на заливке акцентом */
+    /* Два сигнала на всё приложение: красный — проблема или минус,
+       песочный — ждёт внимания или вписано руками. Плюс бесцветный */
+    --danger: #ef7d78;
+    --danger-soft: rgba(239,125,120,0.12);
+    --gold: #dcbf8a;
+    --gold-soft: rgba(220,191,138,0.12);
+    --success: #f4f4f2;
+    /* Полосы: один тон, чем светлее — тем ближе деньги. Различаются и без
+       цветного зрения, рядом всегда слово */
+    --m-main: #c4c4ca;     /* доход и сравнения */
+    --m-locked: #6d6d76;
+    --m-wait: #a6a6ae;
+    --m-free: #f4f4f2;
+    --m-minus: #d9605b;
+    --font-ui: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+    --font-display: var(--font-ui);
   }
   .owner-boot body,
   body.owner-mode { background: var(--bg0); }
+  /* Цифры одной ширины: суммы встают в колонку */
+  body.owner-mode { font-variant-numeric: tabular-nums; letter-spacing: -0.011em; }
   /* На компьютере полосы прокрутки белые и широкие — в тёмном окне они
      заметнее самих цифр */
-  html:has(body.owner-mode) { scrollbar-color: #2b3c46 #0a1015; }
-  .sheet-list, .ana-chart .plot { scrollbar-width: thin; scrollbar-color: #35464f transparent; }
+  html:has(body.owner-mode) { scrollbar-color: #38383e #0b0b0c; }
+  .sheet-list, .ana-chart .plot { scrollbar-width: thin; scrollbar-color: #45454c transparent; }
 
   /* Клиентская шапка, шкала редкости и фон тут не нужны:
      экран видит только владелец, представляться ему некому */
@@ -236,19 +246,19 @@
     position: sticky; top: 0; z-index: 20;
     margin: 0 -16px;
     padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 12px;
-    background: linear-gradient(180deg, var(--bg0) calc(100% - 12px), rgba(10,16,21,0));
+    background: linear-gradient(180deg, var(--bg0) calc(100% - 12px), rgba(11,11,12,0));
   }
   .own-nav {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px;
-    padding: 4px; border-radius: 14px; background: var(--card);
+    padding: 3px; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line);
   }
   .own-nav button {
     height: 38px; padding: 0; border: 0; border-radius: 10px;
     background: none; cursor: pointer;
-    color: var(--t2); font-family: var(--font-ui); font-size: 14px; font-weight: 600;
+    color: var(--t2); font-family: var(--font-ui); font-size: 14px; font-weight: 500;
     transition: background 0.16s, color 0.16s;
   }
-  .own-nav button.on { background: var(--accent2); color: var(--on-accent); }
+  .own-nav button.on { background: var(--surface2); color: var(--text); }
   /* Пока открыта клавиатура, от экрана остаётся половина, и она нужна полям:
      вкладки и кнопка записи не липнут к краям */
   .admin-app.typing .own-top, .admin-app.typing .own-bar { position: static; }
@@ -256,13 +266,13 @@
   /* ── Карточка и её заголовок ── */
   .own-card {
     margin-bottom: 12px; padding: 16px;
-    border-radius: 16px; background: var(--card);
+    border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line);
     scroll-margin: 76px 0 110px;   /* вкладки сверху, кнопка записи снизу */
   }
-  .own-card.flash-err { border-radius: 16px; }
+  .own-card.flash-err { border-radius: 14px; }
   .own-card-h {
     display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
-    min-height: 28px; font-size: 15px; font-weight: 600; color: var(--text);
+    min-height: 28px; font-size: 15px; font-weight: 500; color: var(--text);
   }
   .own-card-h em {
     font-style: normal; font-weight: 500; color: var(--t3);
@@ -277,10 +287,10 @@
     display: flex; align-items: center; justify-content: center; gap: 8px;
     width: 100%; height: 44px; padding: 0 14px;
     border: 0; border-radius: 12px; background: var(--surface2); cursor: pointer;
-    color: var(--text); font-family: var(--font-ui); font-size: 14px; font-weight: 600;
+    color: var(--text); font-family: var(--font-ui); font-size: 14px; font-weight: 500;
     transition: background 0.16s, opacity 0.16s;
   }
-  .own-btn i { font-size: 17px; color: var(--accent2); }
+  .own-btn i { font-size: 17px; color: var(--t2); }
   .own-btn em { font-style: normal; font-weight: 500; color: var(--t3); font-variant-numeric: tabular-nums; }
   .own-btn.on { background: var(--accent-soft); color: var(--accent-light); }
   .own-btn.main { background: var(--accent2); color: var(--on-accent); }
@@ -297,7 +307,7 @@
     color: var(--t2); font-family: var(--font-ui); font-size: 13px; font-weight: 500;
     white-space: nowrap; transition: border-color 0.16s, color 0.16s, background 0.16s;
   }
-  .own-chip b { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+  .own-chip b { font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
   .own-chip i { font-size: 15px; }
   .own-chip.on { background: var(--accent-soft); border-color: transparent; color: var(--accent-light); }
   .own-chip:active { opacity: 0.6; }
@@ -309,7 +319,7 @@
   .seg button {
     flex: 1 1 auto; height: 32px; padding: 0 10px;
     border: 0; border-radius: 8px; background: none; cursor: pointer;
-    color: var(--t2); font-family: var(--font-ui); font-size: 13px; font-weight: 600;
+    color: var(--t2); font-family: var(--font-ui); font-size: 13px; font-weight: 500;
     white-space: nowrap; transition: background 0.16s, color 0.16s;
   }
   .seg button.on { background: var(--surface2); color: var(--text); }
@@ -344,7 +354,7 @@
     border-radius: 12px; background: var(--well);
     transition: box-shadow 0.16s;
   }
-  .own-input.box:focus { box-shadow: inset 0 0 0 1.5px var(--accent2); }
+  .own-input.box:focus { box-shadow: inset 0 0 0 1px var(--line-accent); }
 
   /* Черновик не за сегодня: откуда взялось заполненное и как стереть */
   .draft-bar {
@@ -367,7 +377,6 @@
     transition: background 0.16s, color 0.16s;
   }
   .chan-grid button { text-transform: capitalize; }
-  .chan-grid button.on { background: var(--accent2); color: var(--on-accent); font-weight: 600; }
 
   /* ── Форма сделки. Её заполняют каждый день, поэтому она плотнее ── */
   #adFormPane .own-card { margin-bottom: 10px; padding: 14px 16px; }
@@ -414,9 +423,9 @@
   .pick-tile img, .pick-tile i { width: 100%; height: 34px; object-fit: contain; }
   .pick-tile i { display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--t3); }
   .pick-tile span { display: block; max-width: 100%; overflow-wrap: anywhere; text-align: center; }
-  .pick-tile.on, .pick-opt.on, .pick-q.on, .pick-flags .own-chip.on, .own-days button.on {
+  .chan-grid button.on, .pick-tile.on, .pick-opt.on, .pick-q.on, .pick-flags .own-chip.on, .own-days button.on {
     background: var(--accent-soft); color: var(--accent-light);
-    box-shadow: inset 0 0 0 1.5px var(--accent2);
+    box-shadow: inset 0 0 0 1px var(--line-accent);
   }
   .pick-group > .head, .pick-opt {
     display: flex; align-items: center; gap: 11px;
@@ -431,16 +440,12 @@
   .pick-group img, .pick-opt img { width: 38px; height: 38px; object-fit: contain; flex-shrink: 0; }
   .pick-group .head span, .pick-opt span { flex: 1; min-width: 0; }
   .pick-group small { display: block; font-size: 12px; font-weight: 400; color: var(--t3); }
-  /* Качество: сокращения вместо пяти строк, цвет снизу — шкала износа */
+  /* Качество: сокращения вместо пяти строк */
   .pick-qs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .pick-q {
     position: relative; height: 42px; padding: 0;
     border: 0; border-radius: 10px; background: var(--well); cursor: pointer;
-    color: var(--t2); font-family: var(--font-ui); font-size: 14px; font-weight: 600;
-  }
-  .pick-q::after {
-    content: ''; position: absolute; left: 50%; bottom: 6px;
-    width: 14px; height: 3px; margin-left: -7px; border-radius: 2px; background: var(--q);
+    color: var(--t2); font-family: var(--font-ui); font-size: 14px; font-weight: 500;
   }
   .pick-flags { display: flex; gap: 8px; margin-top: 10px; }
   .pick-flags .own-chip { flex: 1; justify-content: center; height: 40px; border-color: transparent; background: var(--well); }
@@ -450,11 +455,10 @@
   .own-tb { display: grid; grid-template-columns: 1fr 188px; align-items: center; }
   .own-tb .own-card-h { min-height: 0; }
   .own-tb .seg button { height: 34px; font-size: 14px; }
-  .own-tb .seg button.on { background: var(--accent2); color: var(--on-accent); }
   .own-days {
     grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px;
   }
-  .own-days button { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .own-days button { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
 
   /* ── Деньги: суммы — главное на экране ── */
   .own-money-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
@@ -462,18 +466,18 @@
     min-width: 0; padding: 10px 12px 8px; border-radius: 12px; background: var(--well);
     transition: box-shadow 0.16s;
   }
-  .own-money-field:focus-within { box-shadow: inset 0 0 0 1.5px var(--accent2); }
+  .own-money-field:focus-within { box-shadow: inset 0 0 0 1px var(--line-accent); }
   .own-money-field label {
     display: flex; justify-content: space-between; gap: 6px;
     font-size: 12px; color: var(--t2); white-space: nowrap;
   }
   /* Пересчёт живёт в подписи поля, а не отдельной строкой под ним */
-  .own-conv { font-weight: 600; color: var(--accent2); font-variant-numeric: tabular-nums; }
+  .own-conv { font-weight: 500; color: var(--accent2); font-variant-numeric: tabular-nums; }
   .own-money-input { display: flex; align-items: center; gap: 7px; margin-top: 4px; }
   .own-money-input > span { font-size: 18px; font-weight: 500; color: var(--t3); }
   .own-money-input input {
     width: 100%; min-width: 0; height: 34px; padding: 0; border: 0; outline: none; background: none;
-    color: var(--text); font-family: var(--font-ui); font-size: 22px; font-weight: 600; letter-spacing: -0.02em;
+    color: var(--text); font-family: var(--font-ui); font-size: 22px; font-weight: 500; letter-spacing: -0.02em;
   }
   .own-money-input input::placeholder { color: var(--t3); font-weight: 500; }
   /* Валюта — не подпись, а переключатель: платим и рублями тоже,
@@ -481,7 +485,7 @@
   .own-cur {
     position: relative; flex-shrink: 0; width: 28px; height: 28px; padding: 0;
     border: 0; border-radius: 8px; background: var(--surface2); cursor: pointer;
-    color: var(--accent2); font-family: var(--font-ui); font-size: 15px; font-weight: 700;
+    color: var(--accent2); font-family: var(--font-ui); font-size: 15px; font-weight: 600;
   }
   /* Зона нажатия шире плашки. Вправо не растягиваем, иначе тап по началу
      числа переключит валюту */
@@ -502,7 +506,7 @@
      нужно столько раз, сколько потребуется. Пунктир — намёк на это */
   .own-price-val, .own-price-miss {
     flex-shrink: 0; height: 40px; padding: 0; border: 0; background: none; cursor: pointer;
-    color: var(--text); font-family: var(--font-ui); font-size: 14px; font-weight: 600;
+    color: var(--text); font-family: var(--font-ui); font-size: 14px; font-weight: 500;
     font-variant-numeric: tabular-nums; white-space: nowrap;
     text-decoration: underline dashed var(--line2) 1px; text-underline-offset: 5px;
   }
@@ -513,8 +517,8 @@
   .own-price-input {
     flex-shrink: 0; width: 104px; height: 34px; margin: 4px 0; padding: 0 10px;
     border: 0; border-radius: 9px; outline: none; background: var(--well);
-    box-shadow: inset 0 0 0 1.5px var(--accent2);
-    color: var(--text); font-family: var(--font-ui); font-size: 16px; font-weight: 600; text-align: right;
+    box-shadow: inset 0 0 0 1px var(--line-accent);
+    color: var(--text); font-family: var(--font-ui); font-size: 16px; font-weight: 500; text-align: right;
   }
 
   .own-stepper, .own-usd-box {
@@ -529,7 +533,7 @@
   .own-stepper button:active { opacity: 0.5; }
   .own-stepper input, .own-usd-box input {
     flex: 1; width: 100%; min-width: 0; padding: 0; border: 0; outline: none; background: none;
-    color: var(--text); font-family: var(--font-ui); font-size: 16px; font-weight: 600;
+    color: var(--text); font-family: var(--font-ui); font-size: 16px; font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
   .own-stepper input { text-align: center; }
@@ -537,7 +541,7 @@
   .own-usd-box span { color: var(--t3); font-size: 15px; font-weight: 500; }
   .own-usd-box input { text-align: right; }
   .own-usd-box input::placeholder { color: var(--t3); font-weight: 400; }
-  .own-usd-box:focus-within, .own-stepper:focus-within { box-shadow: inset 0 0 0 1.5px var(--accent2); }
+  .own-usd-box:focus-within, .own-stepper:focus-within { box-shadow: inset 0 0 0 1px var(--line-accent); }
   /* Ручной ввод помечаем цветом: видно, что число не пересчитанное */
   .own-usd-box.manual input { color: var(--gold); }
   .own-money-rows { margin-top: 6px; }
@@ -552,7 +556,7 @@
     font-size: 13px; color: var(--t2);
   }
   .own-spread.plus, .own-spread.minus { display: flex; }
-  .own-spread b { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .own-spread b { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .own-spread.plus b { color: var(--success); }
   .own-spread.minus b { color: var(--danger); }
 
@@ -560,7 +564,7 @@
   .own-bar {
     position: sticky; bottom: 0; z-index: 10;
     margin: 0 -16px; padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
-    background: linear-gradient(180deg, rgba(10,16,21,0), var(--bg0) 14px);
+    background: linear-gradient(180deg, rgba(11,11,12,0), var(--bg0) 14px);
   }
   /* Сколько обязательного заполнено */
   .own-fill { height: 3px; margin-bottom: 10px; border-radius: 2px; background: var(--line2); overflow: hidden; }
@@ -569,20 +573,20 @@
     transform-origin: left; transform: scaleX(0); transition: transform 0.35s var(--ease);
   }
   .own-submit { height: 52px; border-radius: 14px; font-size: 16px; }
-  .own-submit .spinner, .own-btn.main .spinner { border-color: rgba(6,35,31,0.25); border-top-color: var(--on-accent); }
+  .own-submit .spinner, .own-btn.main .spinner { border-color: rgba(16,16,18,0.25); border-top-color: var(--on-accent); }
 
   /* Запись — главное событие экрана: держится, пока не начата следующая.
      Номер крупно — по нему сделку потом ищут в таблице */
   .own-saved {
     display: none; align-items: center; gap: 11px;
-    margin-bottom: 10px; padding: 11px 14px; border-radius: 14px; background: #12302c;
+    margin-bottom: 10px; padding: 11px 14px; border-radius: 14px; background: var(--surface2);
   }
   .own-saved.on { display: flex; animation: scaleIn 0.3s var(--ease); }
   .own-saved > i { flex-shrink: 0; font-size: 23px; color: var(--accent2); }
   .own-saved div { flex: 1; min-width: 0; font-size: 13px; color: var(--t2); }
-  .own-saved div b { display: block; font-size: 15px; font-weight: 600; color: var(--text); }
+  .own-saved div b { display: block; font-size: 15px; font-weight: 500; color: var(--text); }
   .own-saved em {
-    flex-shrink: 0; font-style: normal; font-size: 18px; font-weight: 700; color: var(--accent2);
+    flex-shrink: 0; font-style: normal; font-size: 18px; font-weight: 600; color: var(--accent2);
     font-variant-numeric: tabular-nums;
   }
 
@@ -593,7 +597,7 @@
     top: calc(74px + env(safe-area-inset-top, 0px));
     display: flex; align-items: center; gap: 10px;
     max-width: 528px; margin: 0 auto; padding: 12px 14px;
-    border-radius: 14px; background: #24353f; box-shadow: 0 14px 36px rgba(0,0,0,0.5);
+    border-radius: 14px; background: #2a2a2f; box-shadow: 0 14px 36px rgba(0,0,0,0.5);
     color: var(--text); font-size: 14px; font-weight: 500; line-height: 1.4; cursor: pointer;
     opacity: 0; visibility: hidden; transform: translateY(-8px);
     transition: opacity 0.18s, transform 0.18s, visibility 0.18s;
@@ -626,7 +630,7 @@
   @keyframes busyRun { from { background-position: -70% 0; } to { background-position: 170% 0; } }
   .own-fail { padding: 26px 16px 18px; text-align: center; }
   .own-fail > i { font-size: 30px; color: var(--t3); }
-  .own-fail b { display: block; margin-top: 8px; font-size: 15px; font-weight: 600; }
+  .own-fail b { display: block; margin-top: 8px; font-size: 15px; font-weight: 500; }
   .own-fail p { margin: 4px 0 16px; font-size: 13px; line-height: 1.45; color: var(--t2); overflow-wrap: anywhere; }
 
   /* ── Общее для статистики и итогов ── */
@@ -642,8 +646,7 @@
     margin: -6px 0; padding: 6px 0; cursor: pointer;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  /* Ссылку выдаёт цветная «@»: у имён не из Telegram её нет */
-  .nick.link i { font-style: normal; color: var(--accent2); }
+  .nick.link i { font-style: normal; color: var(--t3); }
   .nick.link:active { opacity: 0.6; }
 
   /* Название скинов копируется тапом. Подтверждение — вспышка цвета
@@ -659,21 +662,22 @@
   .hero { padding-top: 6px; }
   .hero .sum {
     display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px;
-    font-size: 30px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; color: var(--text);
+    font-size: 34px; font-weight: 500; letter-spacing: -0.015em; word-spacing: 0.06em; line-height: 1.2; color: var(--text);
+    font-variant-numeric: normal;
   }
-  .hero .sum small { font-size: 0.62em; font-weight: 600; opacity: 0.84; }
+  .hero .sum small { font-size: 0.62em; font-weight: 500; color: var(--t3); }
+  .hero .sum.minus small, .hero .sum.warn small { color: inherit; opacity: 0.84; }
   .hero .sum em { font-style: normal; font-size: 16px; font-weight: 500; letter-spacing: -0.01em; color: var(--t3); }
-  .hero .sum.plus { color: var(--accent2); }
   .hero .sum.minus { color: var(--danger); }
   .hero .sum.warn { color: var(--gold); }
   .hero .sub { margin-top: 3px; font-size: 13px; line-height: 1.45; color: var(--t3); }
 
   /* Полоса долей. Цвет закреплён за корзиной, а не за местом в полосе */
-  .k-locked { --c: var(--m-main); --ct: #5eead4; }
-  .k-wait { --c: var(--m-wait); --ct: #f0bf55; }
-  .k-free { --c: var(--m-free); --ct: #b9a6ff; }
-  .pbar { display: flex; gap: 2px; height: 8px; margin: 16px 0 12px; }
-  .pbar i { display: block; min-width: 4px; border-radius: 4px; background: var(--c); }
+  .k-locked { --c: var(--m-locked); }
+  .k-wait { --c: var(--m-wait); }
+  .k-free { --c: var(--m-free); }
+  .pbar { display: flex; gap: 2px; height: 6px; margin: 18px 0 12px; }
+  .pbar i { display: block; min-width: 4px; border-radius: 2px; background: var(--c); }
   /* Подписи стоят под своими кусками полосы: слева бан, посередине ожидание,
      справа свободные. Колонки держим всегда, даже когда корзина пуста, иначе
      единственная подпись уедет под чужой цвет */
@@ -681,13 +685,17 @@
   .plegend > * {
     display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
     min-width: 0; padding: 0; border: 0; background: none;
-    color: var(--ct); font-family: var(--font-ui); font-size: 12px; font-weight: 500; line-height: 1.4;
+    color: var(--t2); font-family: var(--font-ui); font-size: 12px; font-weight: 500; line-height: 1.4;
   }
   .plegend > :nth-child(2) { align-items: center; }
   .plegend > :nth-child(3) { align-items: flex-end; }
   .plegend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  /* Метка того же тона, что кусок полосы: слово и полоса связаны без цвета */
+  .plegend span::before, .stat-person .meta em[class]::before {
+    content: ''; flex-shrink: 0; width: 7px; height: 7px; border-radius: 2px; background: var(--c);
+  }
   .plegend .arr { color: inherit; }
-  .plegend b { font-size: 15px; font-weight: 700; color: var(--text); white-space: nowrap; }
+  .plegend b { font-size: 15px; font-weight: 600; color: var(--text); white-space: nowrap; }
   .plegend button { position: relative; cursor: pointer; }
   .plegend button::after { content: ''; position: absolute; inset: -8px -10px; }
   .plegend button:active { opacity: 0.6; }
@@ -697,35 +705,36 @@
   /* Свёрнутая просрочка: одна строка вместо десятка дней */
   .late > .head {
     display: flex; align-items: center; gap: 8px; width: 100%; min-height: 38px; padding: 0 12px;
-    border: 0; border-radius: 12px; background: var(--danger-soft); cursor: pointer; text-align: left;
+    border: 0; border-radius: 10px; background: none; box-shadow: inset 0 0 0 1px var(--line2); cursor: pointer; text-align: left;
     color: var(--t2); font-family: var(--font-ui); font-size: 13px;
   }
-  .late .ttl { font-size: 14px; font-weight: 600; color: var(--danger); }
+  .late .ttl { font-size: 14px; font-weight: 500; color: var(--danger); }
   .late .cnt { flex: 1; min-width: 0; }
-  .late .head b { font-size: 14px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+  .late .head b { font-size: 14px; font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
   .late > .list { display: none; }
   .late.open > .list { display: block; }
   /* Три уровня видно по форме, а не по чтению: день — плашка с шапкой,
      человек — раздел в ней, сделка — строка с чертой слева */
-  .day { margin-top: 8px; border-radius: 12px; background: var(--well); overflow: hidden; }
+  .day { margin-top: 10px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line2); overflow: hidden; }
   .late.open { padding-bottom: 4px; }
   .day .dh {
     display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px;
-    background: var(--surface2); font-size: 13px; color: var(--t2);
+    background: var(--accent-soft); font-size: 13px; color: var(--t2);
   }
-  .day .dt { font-size: 14px; font-weight: 700; color: var(--text); }
+  .day .dt { font-size: 14px; font-weight: 600; color: var(--text); }
   .day .lf { flex: 1; min-width: 0; }
-  .day .dh b { font-size: 14px; font-weight: 700; color: var(--text); }
+  .day .dh b { font-size: 14px; font-weight: 600; color: var(--text); }
   /* Ближайший день выделен: ради него сюда и заходят. Просроченный —
      красным: срок прошёл, а скина нет, это уже разговор с контрагентом */
-  .day.soon .lf, .due { color: #f0bf55; }
+  .day.soon .lf { color: var(--gold); }
+  .due { color: var(--text); }
   .day.over .lf, .due.over { color: var(--danger); }
   .day .man { padding: 9px 12px 7px; }
   .day .man + .man { border-top: 1px solid var(--line2); }
   .day .mh { display: flex; align-items: center; gap: 10px; font-size: 14px; }
-  .day .mh .nick { min-width: 0; font-weight: 600; }
-  .day .mh b { flex-shrink: 0; margin-left: auto; font-weight: 600; }
-  .day .one { margin-top: 5px; padding-left: 10px; border-left: 2px solid var(--line2); }
+  .day .mh .nick { min-width: 0; font-weight: 500; }
+  .day .mh b { flex-shrink: 0; margin-left: auto; font-weight: 500; }
+  .day .one { margin-top: 1px; color: var(--t2); }
 
   .one { display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 13px; }
   .one .it {
@@ -738,13 +747,13 @@
   .got-btn {
     display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     width: 34px; height: 34px; padding: 0;
-    border: 0; border-radius: 10px; background: var(--surface2); cursor: pointer; color: var(--t2);
+    border: 0; border-radius: 9px; background: none; box-shadow: inset 0 0 0 1px var(--line2); cursor: pointer; color: var(--t2);
   }
   .got-btn i { font-size: 17px; }
   .got-btn:active { color: var(--on-accent); background: var(--accent2); }
   .got-btn:disabled { opacity: 0.4; cursor: default; }
   /* Сколько предметов сделки уже отмечено — видно, не открывая окно */
-  .got-part { flex-shrink: 0; font-size: 12px; font-weight: 600; color: var(--accent2); font-variant-numeric: tabular-nums; }
+  .got-part { flex-shrink: 0; font-size: 12px; font-weight: 500; color: var(--accent2); font-variant-numeric: tabular-nums; }
 
   /* ── Спор: нарочно бесцветный, это не тревога, а строка, которую иногда
      нужно открыть. Красным она мозолила бы глаза каждый день ── */
@@ -753,7 +762,7 @@
   .stat-disp .head { display: flex; align-items: center; gap: 10px; min-height: 50px; cursor: pointer; }
   .stat-disp .who { flex: 1; min-width: 0; font-size: 14px; }
   .stat-disp .cnt { font-size: 12px; color: var(--t2); }
-  .stat-disp .head b { flex-shrink: 0; font-size: 14px; font-weight: 700; }
+  .stat-disp .head b { flex-shrink: 0; font-size: 14px; font-weight: 600; }
   .stat-disp .deals { display: none; padding-bottom: 6px; }
   .stat-disp .open .deals { display: block; }
 
@@ -768,11 +777,12 @@
   .rec .tx { margin-top: 3px; font-size: 14px; line-height: 1.45; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 
   /* ── Контрагенты ── */
-  .stat-find { display: flex; gap: 8px; margin-bottom: 10px; scroll-margin-top: 12px; }
-  .find { position: relative; flex: 1 1 0; min-width: 0; }
+  .stat-find { margin: 22px 0 10px; scroll-margin-top: 12px; }
+  .stat-find .own-card-h { min-height: 36px; margin-bottom: 6px; padding-left: 2px; font-size: 17px; }
+  .find { position: relative; }
   .find > i { position: absolute; left: 14px; top: 12px; font-size: 18px; color: var(--t3); pointer-events: none; }
-  .find .own-input { width: 100%; height: 42px; padding: 0 40px; border-radius: 14px; background: var(--card); }
-  .find .own-input:focus { box-shadow: inset 0 0 0 1.5px var(--accent2); }
+  .find .own-input { width: 100%; height: 42px; padding: 0 40px; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+  .find .own-input:focus { box-shadow: inset 0 0 0 1px var(--line-accent); }
   .find button {
     position: absolute; right: 3px; top: 3px; width: 36px; height: 36px; padding: 0;
     border: 0; background: none; cursor: pointer; font-size: 17px; color: var(--t2);
@@ -780,11 +790,11 @@
   /* Нашёлся один — страница стала короче, и поле уехало бы из-под пальца */
   .admin-app.typing .stat-people { min-height: 100vh; }
 
-  .stat-sort { position: relative; flex-shrink: 0; max-width: 46%; }
+  .stat-sort { position: relative; margin-left: auto; }
   .stat-sort > button {
-    display: flex; align-items: center; gap: 7px; max-width: 100%; height: 42px; padding: 0 13px;
-    border: 0; border-radius: 14px; background: var(--card); cursor: pointer;
-    color: var(--text); font-family: var(--font-ui); font-size: 13px; font-weight: 500;
+    display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 2px 0 12px;
+    border: 0; background: none; cursor: pointer;
+    color: var(--t2); font-family: var(--font-ui); font-size: 13px; font-weight: 500;
   }
   .stat-sort > button svg { width: 12px; height: 12px; flex-shrink: 0; color: var(--t3); }
   .stat-sort > button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -800,27 +810,27 @@
     color: var(--t2); font-family: var(--font-ui); font-size: 14px; font-weight: 500; text-align: left; white-space: nowrap;
   }
   .stat-sort .menu em { font-style: normal; font-weight: 500; color: var(--t3); }
-  .stat-sort .menu button.on { background: rgba(160,190,200,0.10); color: var(--text); font-weight: 600; }
+  .stat-sort .menu button.on { background: rgba(255,255,255,0.10); color: var(--text); font-weight: 500; }
   .stat-sort .menu button.on em { color: var(--text); }
 
   /* Один человек — одна карточка: в сплошном списке сумма одного читалась
      как продолжение другого. Три шага по важности: кто и сколько, срок и
      состояние, разбивка под полосой */
-  .stat-person { margin-bottom: 7px; padding: 11px 14px 13px; }
+  .stat-person { margin-bottom: 8px; padding: 13px 16px 14px; }
   .stat-person.can > .head { cursor: pointer; }
   .stat-person .top { display: flex; align-items: center; gap: 12px; }
   .stat-person .who { flex: 1; min-width: 0; font-size: 15px; }
   .stat-person .who .nick { display: block; font-weight: 600; }
-  .stat-person .sum { flex-shrink: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .stat-person .sum { flex-shrink: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
   .stat-person .meta { display: flex; align-items: center; gap: 9px; margin-top: 1px; font-size: 13px; line-height: 1.5; color: var(--t2); }
   .stat-person .meta .ti { font-size: 15px; }
-  .stat-person .meta em { margin-left: auto; font-style: normal; font-weight: 500; white-space: nowrap; color: var(--ct, var(--t2)); }
-  .due { font-weight: 600; }
-  .stat-person .pbar { height: 5px; margin: 8px 0 0; }
+  .stat-person .meta em { margin-left: auto; font-style: normal; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .due { font-weight: 500; }
+  .stat-person .pbar { height: 3px; margin: 10px 0 0; }
   .stat-person .pbar i { border-radius: 3px; }
-  .stat-person .plegend { margin-top: 6px; gap: 0 10px; }
+  .stat-person .plegend { margin-top: 8px; gap: 0 10px; }
   .stat-person .plegend > * { gap: 0; }
-  .stat-person .plegend b { font-size: 14px; font-weight: 600; }
+  .stat-person .plegend b { font-size: 14px; font-weight: 500; }
 
   .stat-person .more { display: none; margin-top: 11px; padding: 1px 12px; border-radius: 12px; background: var(--well); }
   .stat-person.open .more { display: block; animation: fadeIn 0.18s ease; }
@@ -831,7 +841,7 @@
   .come + .come { border-top: 1px solid var(--line); }
   .come .wh { grid-column: 1; display: flex; align-items: baseline; gap: 8px; }
   .come .wh .due { font-size: 14px; }
-  .come .wh b { margin-left: auto; font-size: 14px; font-weight: 600; }
+  .come .wh b { margin-left: auto; font-size: 14px; font-weight: 500; }
   .come .lf { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t2); }
   .come .it { grid-column: 1; line-height: 1.4; }
   .come .got-part { margin-left: 10px; grid-column: 2; grid-row: 1 / 3; }
@@ -842,7 +852,7 @@
   .ana-nav button {
     height: 40px; margin-bottom: -1px; padding: 0; border: 0; border-bottom: 2px solid transparent;
     background: none; cursor: pointer;
-    color: var(--t3); font-family: var(--font-ui); font-size: 14px; font-weight: 600;
+    color: var(--t3); font-family: var(--font-ui); font-size: 14px; font-weight: 500;
     transition: color 0.16s, border-color 0.16s;
   }
   .ana-nav button.on { color: var(--text); border-bottom-color: var(--accent2); }
@@ -853,10 +863,10 @@
   /* Выбранный период — всегда на виду, он меняет все цифры ниже */
   .ana-period {
     display: flex; align-items: center; gap: 10px; width: 100%; height: 46px; margin-bottom: 12px; padding: 0 16px;
-    border: 0; border-radius: 14px; background: var(--card); cursor: pointer;
+    border: 0; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer;
     color: var(--text); font-family: var(--font-ui); font-size: 14px; font-weight: 500; text-align: left;
   }
-  .ana-period i { font-size: 17px; color: var(--accent2); }
+  .ana-period i { font-size: 17px; color: var(--t2); }
   .ana-period span { flex: 1; min-width: 0; font-variant-numeric: tabular-nums; }
   .ana-period em { font-style: normal; font-size: 13px; font-weight: 400; color: var(--t3); }
   .ana-period:active { opacity: 0.7; }
@@ -869,7 +879,7 @@
   }
   .ana-hist span { flex: 1; min-width: 0; line-height: 1.35; }
   .ana-hist small { display: block; font-size: 12px; color: var(--t3); }
-  .ana-hist em { font-style: normal; font-size: 14px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+  .ana-hist em { font-style: normal; font-size: 14px; font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
   .ana-hist:disabled { cursor: default; }
   .ana-hist:disabled em, .ana-hist:disabled .sw { opacity: 0.4; }
   .sw { position: relative; flex-shrink: 0; width: 40px; height: 24px; border-radius: 12px; background: var(--surface2); transition: background 0.18s; }
@@ -886,28 +896,28 @@
   .ana-cell:nth-child(even) { padding-left: 12px; border-left: 1px solid var(--line); }
   .ana-cell:nth-last-child(-n+2) { padding-bottom: 0; border-bottom: 0; }
   .ana-cell .k { display: block; color: var(--t2); }
-  .ana-cell b { display: block; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; color: var(--text); }
+  .ana-cell b { display: block; font-size: 18px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.35; color: var(--text); }
   .ana-cell .v { display: block; }
 
   /* Трейд-бан таблицей: одна строка — одно сравнение */
   .ban-table { width: 100%; margin-top: 4px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  .ban-table th, .ban-table td { padding: 8px 0; text-align: right; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .ban-table th, .ban-table td { padding: 8px 0; text-align: right; font-size: 14px; font-weight: 500; white-space: nowrap; }
   .ban-table th { font-size: 13px; font-weight: 400; color: var(--t2); }
   .ban-table tr > :first-child { text-align: left; }
   .ban-table tr + tr > * { border-top: 1px solid var(--line); }
   .ban-table .lead td { font-size: 16px; }
   .ban-table small { font-size: 12px; font-weight: 400; color: var(--t3); }
-  .plus { color: var(--accent2); }
+  .plus { color: var(--text); }
   .minus { color: var(--danger); }
   .ban-note { margin-top: 10px; padding: 11px 13px; border-radius: 12px; background: var(--well); font-size: 13px; line-height: 1.45; color: var(--t2); }
-  .ban-note b { font-weight: 600; color: var(--text); }
+  .ban-note b { font-weight: 500; color: var(--text); }
 
   /* Строка сделки в рекордах */
   .ana-deal { padding: 12px 0; font-size: 13px; color: var(--t2); }
   .ana-deal + .ana-deal { border-top: 1px solid var(--line); }
   .ana-deal:last-child { padding-bottom: 0; }
   .ana-deal .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-  .ana-deal .hd b { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ana-deal .hd b { font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
   .ana-deal .it { margin-top: 3px; font-size: 14px; line-height: 1.4; color: var(--text); }
   .ana-deal .sub { margin-top: 3px; font-size: 12px; line-height: 1.5; color: var(--t3); }
 
@@ -916,8 +926,8 @@
   .ana-row + .ana-row, .own-card-h + .ana-line, .ana-line + .ana-line { border-top: 1px solid var(--line); }
   .ana-row .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 15px; }
   .ana-row .hd > :first-child { min-width: 0; }
-  .ana-row .hd b { flex-shrink: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .ana-row .track { height: 4px; margin: 7px 0 6px; border-radius: 2px; background: var(--surface2); overflow: hidden; }
+  .ana-row .hd b { flex-shrink: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .ana-row .track { height: 3px; margin: 7px 0 6px; border-radius: 2px; background: var(--surface2); overflow: hidden; }
   .ana-row .track i { display: block; height: 100%; min-width: 4px; border-radius: 2px; background: var(--m-main); }
   .ana-row .track i.minus { background: var(--m-minus); }
   .ana-row .sub { font-size: 13px; line-height: 1.5; color: var(--t2); }
@@ -930,20 +940,20 @@
 
   .ana-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-size: 14px; }
   .ana-line > :first-child { min-width: 0; }
-  .ana-line b { flex-shrink: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ana-line b { flex-shrink: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
   .ana-line small { display: block; font-size: 13px; font-weight: 400; color: var(--t2); }
   .hero + .ana-line { margin-top: 12px; border-top: 1px solid var(--line); }
-  .ana-note { margin: 0 0 12px; padding: 11px 13px; border-radius: 12px; background: rgba(232,184,75,0.10); font-size: 13px; line-height: 1.45; color: var(--gold); }
+  .ana-note { margin: 0 0 12px; padding: 11px 13px; border-radius: 12px; background: var(--gold-soft); font-size: 13px; line-height: 1.45; color: var(--gold); }
 
   /* ── График ── */
   .ana-read { margin-top: 8px; font-size: 13px; line-height: 1.45; color: var(--t3); }
-  .ana-read b { display: block; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; color: var(--text); }
+  .ana-read b { display: block; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; color: var(--text); }
   .ana-chart { display: flex; margin-top: 10px; }
   .ana-chart .plot { flex: 1; min-width: 0; border-radius: 6px; cursor: pointer; touch-action: pan-y; }
   .ana-chart svg { display: block; flex-shrink: 0; }
   .ana-chart .grid { stroke: var(--line); }
   .ana-chart .zero { stroke: var(--line2); }
-  .ana-chart .band { fill: rgba(160,190,200,0.10); }
+  .ana-chart .band { fill: rgba(255,255,255,0.10); }
   .ana-chart .bar { fill: var(--m-main); }
   .ana-chart .bar.minus { fill: var(--m-minus); }
   .ana-chart .area { fill: var(--m-main); opacity: 0.12; }
@@ -957,7 +967,7 @@
   body.win-open { overflow: hidden; }
   .sheet {
     display: none; position: fixed; inset: 0; z-index: 220;
-    align-items: flex-end; justify-content: center; background: rgba(4,8,11,0.68);
+    align-items: flex-end; justify-content: center; background: rgba(0,0,0,0.66);
   }
   .sheet.show { display: flex; animation: fadeIn 0.16s ease; }
   .sheet-card {
@@ -968,7 +978,7 @@
   @keyframes sheetUp { from { transform: translateY(24px); opacity: 0; } }
   .sheet-top { display: flex; align-items: flex-start; gap: 12px; }
   .sheet-top > div { flex: 1; min-width: 0; }
-  .sheet-title { font-size: 18px; font-weight: 600; line-height: 1.35; color: var(--text); }
+  .sheet-title { font-size: 18px; font-weight: 500; line-height: 1.35; color: var(--text); }
   .sheet-title.mid { text-align: center; }
   .sheet-sub { font-size: 13px; line-height: 1.45; color: var(--t3); }
   .sheet-x {
@@ -993,7 +1003,7 @@
   .all-row .num { flex-shrink: 0; width: 24px; font-size: 12px; color: var(--t3); font-variant-numeric: tabular-nums; }
   .all-row .who { flex: 1; min-width: 0; font-size: 15px; }
   .all-row .sub { font-size: 13px; line-height: 1.5; color: var(--t2); }
-  .all-row > b { flex-shrink: 0; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .all-row > b { flex-shrink: 0; font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
 
   /* Те же отрезки списком: точное число без прицеливания в столбик */
   .per-row {
@@ -1004,8 +1014,9 @@
   }
   .per-row:first-child { border-top-color: transparent; }
   .per-row span { font-size: 12px; color: var(--t3); }
-  .per-row b { font-weight: 600; text-align: right; white-space: nowrap; }
-  .per-row.on { border-color: transparent; border-radius: 9px; background: rgba(160,190,200,0.10); }
+  .per-row b { font-weight: 500; text-align: right; white-space: nowrap; }
+  .per-row.on span { color: var(--t2); }
+  .per-row.on { border-color: transparent; border-radius: 9px; background: rgba(255,255,255,0.10); }
 
   /* Период отчёта */
   .ana-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
@@ -1036,29 +1047,30 @@
   .ask-date { margin-top: 12px; }
   /* Все галочки стоят — пора закрывать сделку */
   .own-btn.ready { animation: askReady 1.5s ease infinite; }
-  @keyframes askReady { 50% { box-shadow: 0 0 0 5px rgba(94,234,212,0.18); } }
+  @keyframes askReady { 50% { box-shadow: 0 0 0 5px rgba(255,255,255,0.16); } }
 
   @media (min-width: 620px) {
     .sheet { align-items: center; padding: 24px; }
     .sheet-card { max-height: 86vh; border-radius: 20px; padding-bottom: 16px; }
   }
   @media (hover: hover) {
-    .own-btn:hover:not(:disabled):not(.main):not(.on) { background: #22323c; }
+    .own-btn:hover:not(:disabled):not(.main):not(.on) { background: #2b2b30; }
     .own-nav button:hover:not(.on), .seg button:hover:not(.on), .ana-nav button:hover:not(.on) { color: var(--text); }
     .own-chip:hover { color: var(--text); }
-    .stat-sort .menu button:hover, .per-row:hover { background: rgba(160,190,200,0.07); }
+    .stat-sort .menu button:hover, .per-row:hover { background: rgba(255,255,255,0.07); }
     .nick.link:hover { text-decoration: underline; text-underline-offset: 3px; }
   }
   @media (max-width: 359px) {
     .own-row .own-input { width: 146px; }
     .own-tb { grid-template-columns: 1fr 150px; }
     .own-money-input input { font-size: 19px; }
-    .hero .sum { font-size: 27px; }
+    .hero .sum { font-size: 29px; }
     .plegend { gap: 6px; }
     .plegend b, .stat-person .plegend b { font-size: 14px; }
-    .plegend span { gap: 4px; }
+    .plegend span { gap: 4px; letter-spacing: -0.03em; }
+    .plegend span::before { width: 5px; height: 5px; }
+    .plegend .arr { width: 8px; }
     .stat-person .sum { font-size: 15px; }
-    .stat-sort > button { padding: 0 11px; }
     .own-chip { padding: 0 9px; }
     .ana-dates .own-input.box { padding: 0 8px; letter-spacing: -0.03em; }
     .seg button { padding: 0 8px; }
@@ -3422,7 +3434,7 @@
   let IS_ADMIN = false;
 
   // Версия фронта: уходит в лог бэкенда, чтобы отличать свежий HTML от кэша.
-  const APP_VERSION = 66;
+  const APP_VERSION = 67;
 
   // Какой экран запрошен при запуске. screen=table приходит из inline-кнопки
   // бота и означает интерфейс владельца вместо клиентского флоу продажи.
@@ -3507,7 +3519,7 @@
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     adEl('adminBar').classList.remove('visible');
     adEl('adminApp').classList.add('visible');
-    try { tg?.setHeaderColor('#0a1015'); tg?.setBackgroundColor('#0a1015'); } catch (_) {}
+    try { tg?.setHeaderColor('#0b0b0c'); tg?.setBackgroundColor('#0b0b0c'); } catch (_) {}
     window.scrollTo(0, 0);
     if (!ad.dealId) adInit();
   }
@@ -4150,6 +4162,7 @@
     if (!adEl('adPeople')) adEl('adStatsBody').innerHTML = `
       <section class="own-card" id="adStatSum"></section>
       <div class="stat-find" id="adFindRow">
+        <div class="own-card-h">Контрагенты<em id="adPeopleN"></em><div class="stat-sort" id="adSort"></div></div>
         <div class="find">
           <i class="ti ti-search"></i>
           <input class="own-input" id="adFind" type="text" placeholder="Поиск по нику" aria-label="Поиск по нику"
@@ -4158,19 +4171,19 @@
           <button type="button" id="adFindX" hidden onmousedown="event.preventDefault()"
                   onclick="adFindClear()" aria-label="Очистить"><i class="ti ti-x"></i></button>
         </div>
-        <div class="stat-sort" id="adSort"></div>
       </div>
       <div class="stat-people" id="adPeople"></div>`;
 
     adEl('adStatSum').innerHTML = adSumHtml(d);
     adEl('adFindRow').hidden = !(d.people || []).length;
+    adEl('adPeopleN').textContent = (d.people || []).length;
     adEl('adSort').innerHTML = adSortHtml(d);
     adEl('adPeople').innerHTML = adPeopleHtml(d);
   }
 
   function adSumHtml(d) {
     const сроки = [...(d.waiting || [])].sort((a, b) => (a.iso < b.iso ? -1 : 1));
-    const людей = (d.people || []).length, споры = (d.disputes || []).length > 0;
+    const споры = (d.disputes || []).length > 0;
     // «В ожидании» открывает сроки, остальные корзины молчат: по ним ждать
     // нечего, скины уже у нас
     const ожидание = сроки.length ? `
@@ -4186,8 +4199,7 @@
       ${d.count ? `
         <div class="hero">
           <div class="sum">${крупно(money(d.total))}${adHeldHtml(d)}</div>
-          <div class="sub">${сделок(d.count)} · ${людей} ${
-            склонение(людей, 'контрагент', 'контрагента', 'контрагентов')}</div>
+          <div class="sub">${сделок(d.count)}</div>
         </div>
         ${adBarHtml(d)}${adLegendHtml(d, ожидание)}
         <div class="stat-wait" id="adWait"${adWaitingOpen ? '' : ' hidden'}>${adWaitHtml(сроки)}</div>`
