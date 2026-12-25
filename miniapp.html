@@ -458,7 +458,14 @@
   .own-days {
     grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px;
   }
-  .own-days button { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  /* Число дней и под ним дата прихода. У выбранного она янтарная: этим
+     цветом срок отмечен и в «Статистике» */
+  .own-days button {
+    flex-direction: column; gap: 2px; height: 50px; padding: 0;
+    color: var(--text); font-size: 15px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums;
+  }
+  .own-days small { font-size: 12px; font-weight: 500; letter-spacing: -0.02em; color: var(--t2); }
+  .own-days .on small { color: var(--gold); }
 
   /* ── Деньги: суммы — главное на экране ── */
   .own-money-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
@@ -1065,6 +1072,8 @@
   @media (max-width: 359px) {
     .own-row .own-input { width: 146px; }
     .own-tb { grid-template-columns: 1fr 150px; }
+    .own-days { gap: 3px; }
+    .own-days small { font-size: 11px; letter-spacing: -0.05em; }
     .own-money-input input { font-size: 19px; }
     .hero .sum { font-size: 29px; }
     .plegend { gap: 6px; }
@@ -3436,7 +3445,7 @@
   let IS_ADMIN = false;
 
   // Версия фронта: уходит в лог бэкенда, чтобы отличать свежий HTML от кэша.
-  const APP_VERSION = 68;
+  const APP_VERSION = 69;
 
   // Какой экран запрошен при запуске. screen=table приходит из inline-кнопки
   // бота и означает интерфейс владельца вместо клиентского флоу продажи.
@@ -3662,7 +3671,7 @@
 
     // Максимум 7 дней: дольше трейд-бан у нас не встречается
     adEl('adDaysGrid').innerHTML = [1, 2, 3, 4, 5, 6, 7].map(i =>
-      `<button type="button" data-v="${i}" onclick="adSelectDay(${i})">${i}</button>`).join('');
+      `<button type="button" data-v="${i}" onclick="adSelectDay(${i})">${i}<small></small></button>`).join('');
 
     adEl('adRate').value = USD_RATE_DEFAULT;
     adEl('adVer').textContent = 'Версия ' + APP_VERSION;
@@ -3886,6 +3895,17 @@
     знач(adEl('adTbYes'), ad.tradeBan === true);
     adEl('adDaysGrid').hidden = !ad.tradeBan;
     document.querySelectorAll('#adDaysGrid button').forEach(b => знач(b, +b.dataset.v === ad.banDays));
+    adPaintDays();
+  }
+
+  // Под числом дней — какого числа скин придёт. Счёт тот же, что у бэкенда:
+  // от даты оплаты в форме, а не от сегодня, ведь сделку вносят и задним
+  // числом
+  function adPaintDays() {
+    const оплата = adEl('adDate').value;
+    document.querySelectorAll('#adDaysGrid button').forEach(b => {
+      b.querySelector('small').textContent = оплата ? датаПрихода(сдвигДней(+b.dataset.v, оплата)) : '';
+    });
   }
 
   // ── Общие помощники экранов владельца ────────────────────────────────────
@@ -3923,12 +3943,20 @@
   // Местная дата, не toISOString: ночью по Киеву UTC ещё живёт вчерашним днём
   const isoДата = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
                      + `-${String(d.getDate()).padStart(2, '0')}`;
-  const сдвигДней = n => { const d = new Date(); d.setDate(d.getDate() + n); return isoДата(d); };
+  // n дней от числа iso, а без него — от сегодня
+  const сдвигДней = (n, iso) => {
+    const d = iso ? датаИз(iso) : new Date();
+    d.setDate(d.getDate() + n);
+    return isoДата(d);
+  };
   const сегодняISO = () => сдвигДней(0);
   const датаИз = iso => { const [г, м, д] = iso.split('-').map(Number); return new Date(г, м - 1, д || 1); };
   // Год пишем, только когда он не нынешний
   const безГода = s => String(s || '').replace('.' + new Date().getFullYear(), '');
   const деньМесяц = iso => безГода(iso.split('-').reverse().join('.'));
+  // Срок прихода — без года всегда: до него считаные дни, а «01.01.2027»
+  // не влезает в кнопку и теснит сумму
+  const датаПрихода = iso => iso.split('-').slice(1).reverse().join('.');
 
   // Юзернейм Telegram: 5–32 знака, начинается с буквы, только буквы, цифры
   // и подчёркивание. Всё остальное в колонке «Контрагент» — заметка или имя
@@ -4268,7 +4296,7 @@
     });
     return `
       <div class="day ${класс}">
-        <div class="dh"><span class="dt">${esc(безГода(w.date))}</span>
+        <div class="dh"><span class="dt">${датаПрихода(w.iso)}</span>
           <span class="lf">${осталось(w.left)}</span><b>${money(w.sum)}</b></div>
         ${[...люди.values()].map(список => `
           <div class="man">
@@ -4288,7 +4316,7 @@
     const итог = {
       total: money(d.total), inv: money((d.locked || 0) + (d.free || 0)), locked: money(d.locked),
       free: money(d.free), pending: money(d.pending), count: d.count,
-      soon: ближайший ? деньМесяц(ближайший) : '—',
+      soon: ближайший ? датаПрихода(ближайший) : '—',
     };
     const [, полное, короткое] = SORTS.find(([k]) => k === adSortKey);
     return `
@@ -4333,7 +4361,7 @@
           <div class="top"><div class="who">${nickHtml(p.name)}</div><b class="sum">${money(p.total)}</b></div>
           <div class="meta">
             <span>${сделок(p.count)}</span>
-            ${ждём ? `<span class="due${ждём.left < 0 ? ' over' : ''}">${деньМесяц(ждём.iso)}</span>` : ''}
+            ${ждём ? `<span class="due${ждём.left < 0 ? ' over' : ''}">${датаПрихода(ждём.iso)}</span>` : ''}
             ${заметки.length ? '<i class="ti ti-note" role="img" aria-label="Есть заметка"></i>' : ''}
             ${есть ? ШЕВРОН : ''}
             ${одна ? `<em class="${занятые[0][0]}">${занятые[0][1]}</em>` : adHeldHtml(p)}
@@ -4343,7 +4371,7 @@
         ${есть ? `<div class="more">
           ${приходы.map(a => `
             <div class="come">
-              <div class="wh"><span class="due${a.left < 0 ? ' over' : ''}">${деньМесяц(a.iso)}</span>
+              <div class="wh"><span class="due${a.left < 0 ? ' over' : ''}">${датаПрихода(a.iso)}</span>
                 <span class="lf">${осталось(a.left)}</span><b>${money(a.sum)}</b></div>
               ${скины(a.items)}${кнопкаПолучено(a)}
             </div>`).join('')}
@@ -5707,6 +5735,7 @@
   // Поле даты трогали — значит число выбрано осознанно и менять его нельзя
   function adDateTouched() {
     adDateManual = adEl('adDate').value !== сегодняISO();
+    adPaintDays();               // срок бана считается от этой даты
     adSync();
   }
 
